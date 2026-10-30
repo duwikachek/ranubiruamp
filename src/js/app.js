@@ -48,6 +48,9 @@ class RetroAmpApp {
       // Load saved settings
       this.loadSettings();
       
+      // Setup auto-save listeners
+      this.setupAutoSave();
+      
       this.isInitialized = true;
       console.log('✓ RetroAmp ready!');
       
@@ -82,40 +85,33 @@ class RetroAmpApp {
   }
   
   setupWindowControls() {
-    // Window shade toggle functionality is already in HTML
-    // Here we can add additional window management features
-    
-    // Remember window visibility states
     const moduleEq = document.getElementById('module-equalizer');
     const modulePlaylist = document.getElementById('module-playlist');
+    const ledEq = document.getElementById('led-eq');
+    const ledPl = document.getElementById('led-pl');
     
-    // Load saved visibility states
+    // Load saved visibility states (defaults: EQ closed, Playlist open)
     const eqVisible = localStorage.getItem('window-equalizer-visible') === 'true';
-    const plVisible = localStorage.getItem('window-playlist-visible') === 'true';
+    const plSaved = localStorage.getItem('window-playlist-visible');
+    const plVisible = plSaved === null ? true : plSaved === 'true';
     
-    if (moduleEq && eqVisible) {
-      moduleEq.style.display = 'flex';
-    }
-    
-    if (modulePlaylist && plVisible) {
-      modulePlaylist.style.display = 'flex';
-    }
-    
-    // Save visibility on toggle
-    document.addEventListener('click', (e) => {
-      if (e.target.closest('[onclick*="toggleWindow"]')) {
-        setTimeout(() => {
-          if (moduleEq) {
-            localStorage.setItem('window-equalizer-visible', 
-              moduleEq.style.display !== 'none');
-          }
-          if (modulePlaylist) {
-            localStorage.setItem('window-playlist-visible', 
-              modulePlaylist.style.display !== 'none');
-          }
-        }, 10);
+    if (moduleEq) {
+      moduleEq.style.display = eqVisible ? 'flex' : 'none';
+      if (ledEq) {
+        ledEq.className = eqVisible 
+          ? 'w-2 h-2 rounded-full bg-neonGreen inline-block shadow-[0_0_4px_#00ff33]'
+          : 'w-2 h-2 rounded-full bg-gray-600 inline-block';
       }
-    });
+    }
+    
+    if (modulePlaylist) {
+      modulePlaylist.style.display = plVisible ? 'flex' : 'none';
+      if (ledPl) {
+        ledPl.className = plVisible 
+          ? 'w-2 h-2 rounded-full bg-neonGreen inline-block shadow-[0_0_4px_#00ff33]'
+          : 'w-2 h-2 rounded-full bg-gray-600 inline-block';
+      }
+    }
   }
   
   loadSettings() {

@@ -1,0 +1,158 @@
+/* ========================================================
+   RetroAmp - Retro Skeuomorphic Styles (Winamp 90s Theme)
+   ======================================================== */
+
+/* Classic 90s OS and Winamp Skeuomorphic Bevels */
+.bevel-raised {
+  box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.45),
+              inset -1px -1px 0px rgba(0, 0, 0, 0.8),
+              1px 1px 0px #000;
+}
+
+.bevel-inset {
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.9),
+              inset -1px -1px 1px rgba(255, 255, 255, 0.15);
+}
+
+.bevel-deep-inset {
+  box-shadow: inset 2px 2px 3px #000000,
+              inset -1px -1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.bevel-thumb {
+  box-shadow: inset 1px 1px 0px #ffffff,
+              inset -1px -1px 0px #111111,
+              0px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.bevel-button:active {
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.9),
+              inset -1px -1px 0px rgba(255,255,255,0.2) !important;
+  transform: translate(0.5px, 0.5px);
+}
+
+/* Titlebar Gradient */
+.titlebar-gradient {
+  background: linear-gradient(90deg, #182245 0%, #30417e 25%, #4258a6 50%, #2f407b 75%, #182245 100%);
+}
+
+/* Window Shade Mode */
+.window-module.is-shaded .window-content {
+  display: none !important;
+}
+
+.window-module:not(.is-shaded) .window-shade-bar {
+  display: none !important;
+}
+
+.window-module.is-shaded .window-normal-titlebar {
+  display: none !important;
+}
+
+/* LCD Text Glow */
+.lcd-text {
+  text-shadow: 0 0 4px rgba(0, 255, 51, 0.65), 0 0 1px #00ff33;
+  font-family: 'Courier New', Courier, monospace;
+  letter-spacing: 0.5px;
+}
+
+/* Marquee Animation */
+@keyframes marquee-scroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: inline-flex;
+  white-space: nowrap;
+  will-change: transform;
+  animation: marquee-scroll 15s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Spectrum Bar Fill */
+.spectrum-bar-fill {
+  background-image: linear-gradient(
+    to top,
+    #00ff33 0%,
+    #00ff33 60%,
+    #ffea00 65%,
+    #ffea00 82%,
+    #ff2a2a 86%,
+    #ff2a2a 100%
+  );
+  mask-image: repeating-linear-gradient(
+    to top,
+    #000 0px,
+    #000 2px,
+    transparent 2px,
+    transparent 3px
+  );
+  -webkit-mask-image: repeating-linear-gradient(
+    to top,
+    #000 0px,
+    #000 2px,
+    transparent 2px,
+    transparent 3px
+  );
+  box-shadow: 0 0 4px rgba(0, 255, 51, 0.35);
+  transition: height 0.08s cubic-bezier(0.1, 0.7, 0.1, 1);
+}
+
+/* Spectrum Peak Cap */
+.spectrum-peak-cap {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background-color: #ff3333;
+  box-shadow: 0 0 3px #ff2a2a;
+  transition: bottom 0.14s ease-out;
+  pointer-events: none;
+}
+
+/* Custom Scrollbar */
+.retro-scrollbar::-webkit-scrollbar {
+  width: 10px;
+}
+
+.retro-scrollbar::-webkit-scrollbar-track {
+  background: #0e0e14;
+  border-left: 1px solid #2a2a38;
+}
+
+.retro-scrollbar::-webkit-scrollbar-thumb {
+  background: #39394d;
+  border: 1px solid #666682;
+  box-shadow: inset 1px 1px #8f8fa8, inset -1px -1px #151520;
+}
+
+/* EQ Slider Vertical Track */
+.eq-slider-vertical {
+  position: relative;
+  height: 128px;
+  width: 16px;
+  background-color: #151520;
+  border: 1px solid #000;
+  cursor: pointer;
+  user-select: none;
+}
+
+.eq-slider-thumb {
+  position: absolute;
+  left: 1px;
+  width: 12px;
+  height: 16px;
+  background: linear-gradient(to bottom, #e5ad35, #b8892a);
+  border: 1px solid #8b6914;
+  box-shadow: inset 1px 1px 0px rgba(255,255,255,0.5), inset -1px -1px 0px rgba(0,0,0,0.5);
+  cursor: grab;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.eq-slider-thumb:active {
+  cursor: grabbing;
+}
