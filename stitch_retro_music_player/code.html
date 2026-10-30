@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>RETROAMP - Classic Retro Audio Player</title>
+<!-- Tailwind CSS CDN with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            retroBg: '#1b1b24',
+            retroFrame: '#2a2a38',
+            retroDark: '#121218',
+            retroBorderLight: '#55556a',
+            retroBorderDark: '#09090d',
+            neonGreen: '#00ff33',
+            neonGreenDim: '#005511',
+            neonYellow: '#ffea00',
+            neonRed: '#ff2a2a',
+            amberGold: '#e5ad35',
+            lcdBlack: '#050505',
+          },
+          fontFamily: {
+            mono: ['"Courier New"', 'Courier', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: Custom Retro Styles -->
+<style data-purpose="retro-bevels">
+    /* Classic 90s OS and Winamp Skeuomorphic Bevels */
+    .bevel-raised {
+      box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.45),
+                  inset -1px -1px 0px rgba(0, 0, 0, 0.8),
+                  1px 1px 0px #000;
+    }
+    .bevel-inset {
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.9),
+                  inset -1px -1px 1px rgba(255, 255, 255, 0.15);
+    }
+    .bevel-deep-inset {
+      box-shadow: inset 2px 2px 3px #000000,
+                  inset -1px -1px 1px rgba(255, 255, 255, 0.2);
+    }
+    .bevel-thumb {
+      box-shadow: inset 1px 1px 0px #ffffff,
+                  inset -1px -1px 0px #111111,
+                  0px 1px 2px rgba(0, 0, 0, 0.8);
+    }
+    .bevel-button:active {
+      box-shadow: inset 1px 1px 2px rgba(0,0,0,0.9),
+                  inset -1px -1px 0px rgba(255,255,255,0.2) !important;
+      transform: translate(0.5px, 0.5px);
+    }
+    .titlebar-gradient {
+      background: linear-gradient(90deg, #182245 0%, #30417e 25%, #4258a6 50%, #2f407b 75%, #182245 100%);
+    }
+    .titlebar-lines {
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 1px,
+        rgba(0, 0, 0, 0.4) 1px,
+        rgba(0, 0, 0, 0.4) 2px
+      );
+    }
+    /* Window Shade Mode visibility toggles */
+    .window-module.is-shaded .window-content {
+      display: none !important;
+    }
+    .window-module:not(.is-shaded) .window-shade-bar {
+      display: none !important;
+    }
+    .window-module.is-shaded .window-normal-titlebar {
+      display: none !important;
+    }
+    .window-module.is-shaded {
+      padding: 1px !important;
+    }
+  </style>
+<style data-purpose="retro-typography-and-effects">
+    /* 7-Segment and Retro LCD Glow Effect */
+    @font-face {
+      font-family: 'Segment7';
+      src: local('Courier New');
+    }
+    .lcd-text {
+      text-shadow: 0 0 4px rgba(0, 255, 51, 0.65), 0 0 1px #00ff33;
+      font-family: 'Courier New', Courier, monospace;
+      letter-spacing: 0.5px;
+    }
+    .lcd-gold-text {
+      text-shadow: 0 0 3px rgba(229, 173, 53, 0.6);
+      font-family: 'Courier New', Courier, monospace;
+    }
+    /* Seamless horizontal marquee animation */
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: inline-flex;
+      white-space: nowrap;
+      will-change: transform;
+      animation: marquee-scroll 12s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    /* Segmented LED spectrum gradient background with black divider lines */
+    .spectrum-bar-fill {
+      background-image: linear-gradient(
+        to top,
+        #00ff33 0%,
+        #00ff33 60%,
+        #ffea00 65%,
+        #ffea00 82%,
+        #ff2a2a 86%,
+        #ff2a2a 100%
+      );
+      /* Retro LED horizontal segment lines */
+      mask-image: repeating-linear-gradient(
+        to top,
+        #000 0px,
+        #000 2px,
+        transparent 2px,
+        transparent 3px
+      );
+      -webkit-mask-image: repeating-linear-gradient(
+        to top,
+        #000 0px,
+        #000 2px,
+        transparent 2px,
+        transparent 3px
+      );
+      box-shadow: 0 0 4px rgba(0, 255, 51, 0.35);
+      transition: height 0.07s cubic-bezier(0.1, 0.7, 0.1, 1);
+    }
+    /* Peak indicator pip cap */
+    .spectrum-peak-cap {
+      position: absolute;
+      width: 100%;
+      height: 1.5px;
+      background-color: #ff3333;
+      box-shadow: 0 0 3px #ff2a2a;
+      transition: bottom 0.14s ease-out;
+      pointer-events: none;
+    }
+    /* Custom thin retro scrollbar */
+    .retro-scrollbar::-webkit-scrollbar {
+      width: 10px;
+    }
+    .retro-scrollbar::-webkit-scrollbar-track {
+      background: #0e0e14;
+      border-left: 1px solid #2a2a38;
+    }
+    .retro-scrollbar::-webkit-scrollbar-thumb {
+      background: #39394d;
+      border: 1px solid #666682;
+      box-shadow: inset 1px 1px #8f8fa8, inset -1px -1px #151520;
+    }
+  </style>
+<!-- END: Custom Retro Styles -->
+</head>
+<body class="bg-[#0b0b10] text-gray-200 min-h-screen flex flex-col items-center p-1 sm:p-3 select-none font-sans">
+<!-- Mobile Container Wrapper mimicking authentic desktop modules -->
+<main class="w-full max-w-[420px] flex flex-col gap-1.5 pb-8" data-purpose="retroamp-wrapper">
+<!-- BEGIN: MainWindow -->
+<section class="window-module bg-[#242434] border-[2px] border-[#444458] border-t-[#666680] border-l-[#666680] border-r-[#151520] border-b-[#151520] rounded-none p-1 bevel-raised transition-all duration-150" data-purpose="main-player-module" id="module-main">
+<!-- Window Normal Titlebar -->
+<header class="window-normal-titlebar titlebar-gradient relative h-4 px-1 flex items-center justify-between border-b border-[#0d0d15] cursor-pointer" data-action="toggle-shade" title="Double click to toggle Shade mode">
+<div class="flex items-center space-x-1 pointer-events-none">
+<!-- Retro Icon -->
+<svg class="w-3 h-3 text-[#ffc83b]" fill="currentColor" viewbox="0 0 24 24">
+<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+</svg>
+<span class="text-[9px] font-bold tracking-widest text-[#d5dcfa] uppercase drop-shadow-[0_1px_1px_#000]">RETROAMP</span>
+</div>
+<!-- Window Minimize/Close Decorative Mini Buttons -->
+<div class="flex items-center space-x-0.5" onclick="event.stopPropagation()">
+<button aria-label="Minimize" class="w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-[#3d4f8b]" type="button">-</button>
+<button aria-label="Toggle Window Shade" class="shade-btn w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-[#3d4f8b]" title="Toggle Window Shade" type="button">_</button>
+<button aria-label="Close" class="w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-red-800" type="button">×</button>
+</div>
+</header>
+<!-- Shade Mode Bar for MainWindow (Classic Winamp 2.x Shade Bar) -->
+<div class="window-shade-bar titlebar-gradient h-[26px] px-1 flex items-center justify-between border border-[#0d0d15] cursor-pointer select-none" data-action="toggle-shade" title="Double click to toggle Shade mode">
+<div class="flex items-center space-x-1 shrink-0 pointer-events-none">
+<svg class="w-3 h-3 text-[#ffc83b]" fill="currentColor" viewbox="0 0 24 24">
+<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+</svg>
+<span class="text-[8px] font-bold tracking-tighter text-[#d5dcfa] uppercase">RETROAMP</span>
+</div>
+<!-- Mini LCD Time display -->
+<div class="bg-black px-1 py-0.5 border border-[#1b261b] bevel-deep-inset flex items-center space-x-0.5 mx-1" onclick="event.stopPropagation()">
+<span class="text-[#00ff33] text-[7px] font-mono leading-none">▶</span>
+<span class="lcd-text text-[#00ff33] text-[10px] font-mono font-bold leading-none">00:04</span>
+</div>
+<!-- Mini horizontal progress seek bar -->
+<div class="flex-1 mx-1 bg-[#101018] h-2 border border-[#2a2a3a] bevel-inset relative cursor-pointer" onclick="event.stopPropagation()">
+<div class="bg-gradient-to-r from-red-700 via-yellow-500 to-green-500 h-full w-[28%]"></div>
+<div class="absolute top-0 left-[27%] w-1.5 h-full bg-[#8c8ca8] bevel-thumb"></div>
+</div>
+<!-- Mini Transport Controls in Shade Bar -->
+<div class="flex items-center space-x-0.5 shrink-0" onclick="event.stopPropagation()">
+<button aria-label="Previous" class="w-4 h-4 bg-[#313145] text-white flex items-center justify-center bevel-raised bevel-button text-[7px]" type="button">|◀</button>
+<button aria-label="Play" class="w-4 h-4 bg-[#313145] text-[#00ff33] flex items-center justify-center bevel-raised bevel-button text-[7px] font-bold" type="button">▶</button>
+<button aria-label="Pause" class="w-4 h-4 bg-[#313145] text-white flex items-center justify-center bevel-raised bevel-button text-[6px]" type="button">❚❚</button>
+<button aria-label="Stop" class="w-4 h-4 bg-[#313145] text-white flex items-center justify-center bevel-raised bevel-button text-[6px]" type="button">■</button>
+<button aria-label="Next" class="w-4 h-4 bg-[#313145] text-white flex items-center justify-center bevel-raised bevel-button text-[7px]" type="button">▶|</button>
+</div>
+<!-- Window shade toggle button -->
+<div class="flex items-center space-x-0.5 pl-1 shrink-0" onclick="event.stopPropagation()">
+<button aria-label="Unshade Window" class="shade-btn w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-[#3d4f8b]" title="Restore normal window" type="button">▲</button>
+<button aria-label="Close" class="w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-red-800" type="button">×</button>
+</div>
+</div>
+<div class="window-content">
+<!-- Main Display Screen (Black LCD Inner Box) -->
+<article class="bg-[#050507] mt-1 p-1.5 border border-[#101018] bevel-deep-inset flex flex-col gap-1">
+<div class="flex justify-between items-start gap-1">
+<!-- Time & Visualizer Pane (Left Side) -->
+<div class="flex flex-col items-start bg-black p-1 border border-[#181822] w-5/12">
+<!-- Digital Clock 7-segment -->
+<div class="flex items-baseline justify-between w-full">
+<span class="text-[#00ff33] text-[9px] font-mono leading-none tracking-tighter">▶</span>
+<div class="lcd-text text-[#00ff33] text-2xl font-bold font-mono tracking-tight leading-none py-0.5">
+                00:04
+              </div>
+</div>
+<!-- Audio Spectrum Analyzer Visualizer (Animated Segmented LED Bands with Peak Caps) -->
+<div class="w-full h-8 flex items-end justify-between gap-[2px] pt-1.5 px-0.5 border-t border-[#122212] mt-0.5 bg-[#020402]" data-purpose="spectrum-analyzer">
+<!-- 12-Band Analyzer Columns -->
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 45%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 40%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 72%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 68%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 92%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 88%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 98%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 95%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 100%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 92%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 82%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 75%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 65%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 58%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 88%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 82%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 55%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 48%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 40%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 32%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 68%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 62%;"></div>
+</div>
+<div class="relative w-1.5 h-full flex items-end">
+<div class="spectrum-peak-cap" style="bottom: 48%;"></div>
+<div class="w-full spectrum-bar-fill rounded-[0.5px]" style="height: 42%;"></div>
+</div>
+</div>
+</div>
+<!-- Metadata & Audio Stats (Right Side) -->
+<div class="flex flex-col justify-between w-7/12 h-full pl-1">
+<!-- Scrolling Marquee LCD Track Banner -->
+<div class="bg-black border border-[#1b261b] px-1 py-0.5 overflow-hidden w-full h-5 flex items-center relative">
+<div class="marquee-track text-[#00ff33] lcd-text text-[11px] font-bold font-mono">
+<span class="inline-block whitespace-nowrap pr-6">4. Marz - Steal My Shine (4:03)  ***  192 kbps 44.1 kHz  ***  RetroAmp v1.0  ***  </span>
+<span class="inline-block whitespace-nowrap pr-6">4. Marz - Steal My Shine (4:03)  ***  192 kbps 44.1 kHz  ***  RetroAmp v1.0  ***  </span>
+</div>
+</div>
+<!-- Bitrate, Sampling Rate & Channels -->
+<div class="flex items-center justify-between text-[9px] font-mono mt-1 text-gray-400 bg-[#0a0a10] px-1 py-0.5 border border-[#181822]">
+<div class="flex space-x-1">
+<span class="text-[#00ff33] font-bold">192</span>
+<span class="text-gray-400">kbps</span>
+</div>
+<div class="flex space-x-1">
+<span class="text-[#00ff33] font-bold">44</span>
+<span class="text-gray-400">kHz</span>
+</div>
+<div class="flex items-center space-x-1 text-[8px]">
+<span class="text-gray-600">mono</span>
+<span class="text-[#00ff33] font-bold border-b border-[#00ff33]">stereo</span>
+</div>
+</div>
+<!-- Small Seek Position Bar -->
+<div class="relative w-full bg-[#111116] h-2.5 mt-1 border border-[#222230] bevel-inset">
+<div class="bg-gradient-to-r from-red-700 via-yellow-500 to-green-500 h-full w-[28%]"></div>
+<div class="absolute top-0 left-[27%] w-2 h-full bg-[#8c8ca8] bevel-thumb cursor-pointer"></div>
+</div>
+<!-- Volume and Balance Controls -->
+<div class="flex items-center justify-between gap-1 mt-1 text-[8px]">
+<div class="flex items-center gap-1 w-1/2">
+<span class="text-[8px] text-gray-400 font-mono">VOL</span>
+<div class="relative flex-1 bg-[#151520] h-2 border border-black bevel-inset">
+<div class="bg-gradient-to-r from-green-600 to-yellow-500 h-full w-[80%]"></div>
+<div class="absolute -top-0.5 left-[75%] w-1.5 h-3 bg-[#a0a0c0] bevel-thumb"></div>
+</div>
+</div>
+<div class="flex items-center gap-1 w-1/2">
+<span class="text-[8px] text-gray-400 font-mono">BAL</span>
+<div class="relative flex-1 bg-[#151520] h-2 border border-black bevel-inset">
+<div class="absolute -top-0.5 left-[48%] w-1.5 h-3 bg-[#a0a0c0] bevel-thumb"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Window Toggles: Equalizer & Playlist indicators -->
+<div class="flex items-center justify-between border-t border-[#181825] pt-1">
+<!-- Winamp Eject Tape Visual -->
+<button class="px-2 py-0.5 bg-[#252535] text-[9px] text-[#e0a020] font-mono bevel-raised flex items-center space-x-1 bevel-button" type="button">
+<span>⏏</span>
+<span class="text-[8px]">EJECT</span>
+</button>
+<!-- Module On/Off Buttons -->
+<div class="flex space-x-1">
+<button class="bg-[#242436] px-1.5 py-0.5 bevel-raised text-[8px] font-bold flex items-center space-x-1 bevel-button" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-[#00ff33] inline-block shadow-[0_0_3px_#00ff33]"></span>
+<span class="text-[#cfcff0]">EQ</span>
+</button>
+<button class="bg-[#242436] px-1.5 py-0.5 bevel-raised text-[8px] font-bold flex items-center space-x-1 bevel-button" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-[#00ff33] inline-block shadow-[0_0_3px_#00ff33]"></span>
+<span class="text-[#cfcff0]">PL</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Player Primary Transport Controls Toolbar -->
+<footer class="mt-1 flex items-center justify-between gap-1 pt-0.5" data-purpose="playback-controls">
+<!-- Beveled Transport Buttons -->
+<div class="flex space-x-0.5">
+<!-- Previous Button -->
+<button aria-label="Previous Track" class="w-7 h-5 bg-[#313145] text-white flex items-center justify-center bevel-raised bevel-button text-[10px] active:bg-[#20202e]" type="button">
+            |◀
+          </button>
+<!-- Play Button -->
+<button aria-label="Play" class="w-7 h-5 bg-[#313145] text-[#00ff33] flex items-center justify-center bevel-raised bevel-button text-[10px] font-bold active:bg-[#20202e]" type="button">
+            ▶
+          </button>
+<!-- Pause Button -->
+<button aria-label="Pause" class="w-7 h-5 bg-[#313145] text-white flex items-center justify-center bevel-raised bevel-button text-[9px] active:bg-[#20202e]" type="button">
+            ❚❚
+          </button>
+<!-- Stop Button -->
+<button aria-label="Stop" class="w-7 h-5 bg-[#313145] text-white flex items-center justify-center bevel-raised bevel-button text-[9px] active:bg-[#20202e]" type="button">
+            ■
+          </button>
+<!-- Next Button -->
+<button aria-label="Next Track" class="w-7 h-5 bg-[#313145] text-white flex items-center justify-center bevel-raised bevel-button text-[10px] active:bg-[#20202e]" type="button">
+            ▶|
+          </button>
+<!-- Open File / Eject Button -->
+<button aria-label="Open File" class="w-7 h-5 bg-[#313145] text-white flex items-center justify-center bevel-raised bevel-button text-[10px] active:bg-[#20202e]" type="button">
+            ▲
+          </button>
+</div>
+<!-- Shuffle & Repeat Toggles -->
+<div class="flex space-x-1">
+<button class="px-1.5 h-5 bg-[#2c2c40] bevel-raised flex items-center space-x-1 text-[8px] font-mono text-gray-300 bevel-button" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-[#00ff33] shadow-[0_0_2px_#00ff33]"></span>
+<span>SHUFFLE</span>
+</button>
+<button class="px-1.5 h-5 bg-[#2c2c40] bevel-raised flex items-center space-x-1 text-[8px] font-mono text-gray-300 bevel-button" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-[#00ff33] shadow-[0_0_2px_#00ff33]"></span>
+<span>🔁</span>
+</button>
+</div>
+</footer>
+</div>
+</section>
+<!-- END: MainWindow -->
+<!-- BEGIN: PlaylistModule -->
+<section class="window-module bg-[#242434] border-[2px] border-[#444458] border-t-[#666680] border-l-[#666680] border-r-[#151520] border-b-[#151520] p-1 bevel-raised flex flex-col transition-all duration-150" data-purpose="playlist-module" id="module-playlist">
+<!-- Titlebar -->
+<header class="window-normal-titlebar titlebar-gradient relative h-4 px-1 flex items-center justify-between border-b border-[#0d0d15] cursor-pointer" data-action="toggle-shade" title="Double click to toggle Shade mode">
+<span class="text-[9px] font-bold tracking-widest text-[#d5dcfa] uppercase drop-shadow-[0_1px_1px_#000] pointer-events-none">RETROAMP PLAYLIST</span>
+<div class="flex items-center space-x-0.5" onclick="event.stopPropagation()">
+<button aria-label="Minimize" class="w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white" type="button">-</button>
+<button aria-label="Toggle Window Shade" class="shade-btn w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-[#3d4f8b]" title="Toggle Window Shade" type="button">_</button>
+<button aria-label="Close" class="w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white" type="button">×</button>
+</div>
+</header>
+<!-- Shade Mode Bar for Playlist -->
+<div class="window-shade-bar titlebar-gradient h-[26px] px-1 flex items-center justify-between border border-[#0d0d15] cursor-pointer select-none" data-action="toggle-shade" title="Double click to toggle Shade mode">
+<div class="flex items-center space-x-1 shrink-0 pointer-events-none">
+<span class="text-[8px] font-bold tracking-wider text-[#d5dcfa] uppercase">PL:</span>
+<span class="text-[8px] text-[#00ff33] font-mono font-bold truncate max-w-[130px]">103. Steal My Shine</span>
+</div>
+<div class="bg-black px-1.5 py-0.5 border border-[#1b261b] bevel-deep-inset flex items-center space-x-1 mx-1" onclick="event.stopPropagation()">
+<span class="text-[7px] font-mono text-gray-400">16 TRK</span>
+<span class="text-[7px] font-mono text-gray-500">|</span>
+<span class="text-[7px] font-mono text-[#00ff33] lcd-text">9:16:47</span>
+</div>
+<div class="flex items-center space-x-0.5 shrink-0" onclick="event.stopPropagation()">
+<button class="bg-[#2d2d3f] px-1 py-0.5 bevel-raised text-[6px] font-mono text-gray-200 bevel-button" type="button">ADD</button>
+<button aria-label="Unshade Window" class="shade-btn w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-[#3d4f8b] ml-1" title="Restore normal window" type="button">▲</button>
+<button aria-label="Close" class="w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-red-800" type="button">×</button>
+</div>
+</div>
+<div class="window-content">
+<!-- Track List Screen (Monospace Retro Neon Green) -->
+<div class="bg-black border border-[#101018] bevel-deep-inset mt-1 h-52 overflow-y-auto retro-scrollbar p-1 text-[10px] font-mono leading-relaxed" data-purpose="playlist-tracks">
+<div class="space-y-[1px]">
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">100. Marz - Bisiaich</span>
+<span class="flex-shrink-0">1:14</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">101. Marz - Slide</span>
+<span class="flex-shrink-0">4:34</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">102. Marz - Third Eye</span>
+<span class="flex-shrink-0">4:34</span>
+</div>
+<!-- Highlighted/Active Selected Playing Track -->
+<div class="flex justify-between items-center bg-[#253974] text-[#ffffff] px-1 cursor-pointer font-bold border-l-2 border-[#00ff33]">
+<span class="truncate pr-2">▶ 103. Marz - Steal My Shine</span>
+<span class="flex-shrink-0">4:03</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">104. Marz - Step Aside</span>
+<span class="flex-shrink-0">4:56</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">105. Marz - Third Eye (Instrumental)</span>
+<span class="flex-shrink-0">4:10</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">106. Track 09</span>
+<span class="flex-shrink-0">2:33</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">107. Marz - InTheMud</span>
+<span class="flex-shrink-0">4:38</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">108. Dis-Missile - When Doves Cry</span>
+<span class="flex-shrink-0">3:07</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">109. Ghost Machine - Intro</span>
+<span class="flex-shrink-0">1:06</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">110. Ghost Machine - Headstone</span>
+<span class="flex-shrink-0">4:07</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">111. Ghost Machine - Vegas Moon</span>
+<span class="flex-shrink-0">3:55</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">112. Ghost Machine - God Forbid</span>
+<span class="flex-shrink-0">3:27</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">113. Ghost Machine - Scarred By Happiness</span>
+<span class="flex-shrink-0">5:19</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">114. Ghost Machine - Siesta Loca</span>
+<span class="flex-shrink-0">4:07</span>
+</div>
+<div class="flex justify-between items-center text-[#00ff33] hover:bg-[#1a2b4c] px-1 cursor-pointer">
+<span class="truncate pr-2">115. Ghost Machine - What You Made Me</span>
+<span class="flex-shrink-0">3:21</span>
+</div>
+</div>
+</div>
+<!-- Playlist Bottom Controls and Time Summary -->
+<footer class="mt-1 pt-0.5 flex items-center justify-between flex-wrap gap-1" data-purpose="playlist-toolbar">
+<!-- Buttons: ADD, REM, SEL, MISC -->
+<div class="flex items-center space-x-0.5">
+<button class="bg-[#2d2d3f] px-1.5 py-0.5 bevel-raised text-[8px] font-mono text-gray-200 bevel-button" type="button">ADD</button>
+<button class="bg-[#2d2d3f] px-1.5 py-0.5 bevel-raised text-[8px] font-mono text-gray-200 bevel-button" type="button">REM</button>
+<button class="bg-[#2d2d3f] px-1.5 py-0.5 bevel-raised text-[8px] font-mono text-gray-200 bevel-button" type="button">SEL</button>
+<button class="bg-[#2d2d3f] px-1.5 py-0.5 bevel-raised text-[8px] font-mono text-gray-200 bevel-button" type="button">MISC</button>
+</div>
+<!-- Playlist Time Summary LCD & Mini Controls -->
+<div class="flex items-center space-x-1">
+<!-- Total Time LCD Display -->
+<div class="bg-black border border-[#1b261b] px-1 py-0.5 text-[8px] font-mono text-[#00ff33] lcd-text">
+            6:00 / 9:16:47
+          </div>
+<!-- Mini transport in playlist footer -->
+<div class="flex space-x-0.5">
+<button class="bg-[#2d2d3f] w-4 h-4 bevel-raised text-[7px] text-white flex items-center justify-center bevel-button" type="button">▶</button>
+<button class="bg-[#2d2d3f] w-4 h-4 bevel-raised text-[7px] text-white flex items-center justify-center bevel-button" type="button">❚❚</button>
+<button class="bg-[#2d2d3f] w-4 h-4 bevel-raised text-[7px] text-white flex items-center justify-center bevel-button" type="button">■</button>
+</div>
+<!-- Options menu -->
+<button class="bg-[#2d2d3f] px-1 py-0.5 bevel-raised text-[7px] font-mono text-gray-200 bevel-button" type="button">LIST OPTS</button>
+</div>
+</footer>
+</div>
+</section>
+<!-- END: PlaylistModule -->
+<!-- BEGIN: EqualizerModule -->
+<section class="window-module bg-[#242434] border-[2px] border-[#444458] border-t-[#666680] border-l-[#666680] border-r-[#151520] border-b-[#151520] p-1 bevel-raised flex flex-col transition-all duration-150" data-purpose="equalizer-module" id="module-equalizer">
+<!-- Titlebar -->
+<header class="window-normal-titlebar titlebar-gradient relative h-4 px-1 flex items-center justify-between border-b border-[#0d0d15] cursor-pointer" data-action="toggle-shade" title="Double click to toggle Shade mode">
+<span class="text-[9px] font-bold tracking-widest text-[#d5dcfa] uppercase drop-shadow-[0_1px_1px_#000] pointer-events-none">RETROAMP EQUALIZER</span>
+<div class="flex items-center space-x-0.5" onclick="event.stopPropagation()">
+<button aria-label="Minimize" class="w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white" type="button">-</button>
+<button aria-label="Toggle Window Shade" class="shade-btn w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-[#3d4f8b]" title="Toggle Window Shade" type="button">_</button>
+<button aria-label="Close" class="w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white" type="button">×</button>
+</div>
+</header>
+<!-- Shade Mode Bar for Equalizer -->
+<div class="window-shade-bar titlebar-gradient h-[26px] px-1 flex items-center justify-between border border-[#0d0d15] cursor-pointer select-none" data-action="toggle-shade" title="Double click to toggle Shade mode">
+<div class="flex items-center space-x-1 shrink-0 pointer-events-none">
+<span class="text-[8px] font-bold tracking-wider text-[#d5dcfa] uppercase">EQ:</span>
+</div>
+<div class="flex items-center space-x-1" onclick="event.stopPropagation()">
+<button class="bg-[#2b2b3d] px-1.5 py-0.5 bevel-raised text-[7px] font-bold flex items-center space-x-1 bevel-button" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-[#00ff33] shadow-[0_0_3px_#00ff33]"></span>
+<span class="text-white">ON</span>
+</button>
+<button class="bg-[#2b2b3d] px-1.5 py-0.5 bevel-raised text-[7px] font-bold flex items-center space-x-1 bevel-button" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-[#00ff33] shadow-[0_0_3px_#00ff33]"></span>
+<span class="text-white">AUTO</span>
+</button>
+</div>
+<!-- Mini Frequency Graph in Shade Bar -->
+<div class="flex-1 mx-2 h-2 bg-black border border-[#33334d] relative flex items-center justify-center overflow-hidden bevel-inset" onclick="event.stopPropagation()">
+<div class="w-full h-[1px] bg-[#d69f2e] opacity-80"></div>
+</div>
+<div class="flex items-center space-x-0.5 shrink-0" onclick="event.stopPropagation()">
+<button class="bg-[#2b2b3d] px-1.5 py-0.5 bevel-raised text-[7px] font-mono text-white bevel-button" type="button">PRESETS</button>
+<button aria-label="Unshade Window" class="shade-btn w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-[#3d4f8b] ml-1" title="Restore normal window" type="button">▲</button>
+<button aria-label="Close" class="w-2.5 h-2.5 bg-[#2f3d6b] bevel-raised flex items-center justify-center text-[7px] leading-none text-white font-bold hover:bg-red-800" type="button">×</button>
+</div>
+</div>
+<div class="window-content">
+<!-- Equalizer Body Frame -->
+<div class="mt-1 p-1 bg-[#1d1d2b] border border-[#111118] bevel-inset">
+<!-- Top Options & Frequency Response Curve -->
+<div class="flex items-center justify-between mb-1 pb-1 border-b border-[#2d2d3e]">
+<div class="flex space-x-1">
+<!-- ON Toggle -->
+<button class="bg-[#2b2b3d] px-1.5 py-0.5 bevel-raised text-[8px] font-bold flex items-center space-x-1 bevel-button" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-[#00ff33] shadow-[0_0_3px_#00ff33]"></span>
+<span class="text-white">ON</span>
+</button>
+<!-- AUTO Toggle -->
+<button class="bg-[#2b2b3d] px-1.5 py-0.5 bevel-raised text-[8px] font-bold flex items-center space-x-1 bevel-button" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-[#00ff33] shadow-[0_0_3px_#00ff33]"></span>
+<span class="text-white">AUTO</span>
+</button>
+</div>
+<!-- Decorative EQ Graph Wave Line -->
+<div class="flex-1 mx-3 h-2.5 bg-black border border-[#33334d] relative flex items-center justify-center overflow-hidden bevel-inset">
+<div class="w-full h-[1px] bg-[#d69f2e] opacity-80"></div>
+</div>
+<!-- Presets Button -->
+<button class="bg-[#2b2b3d] px-2 py-0.5 bevel-raised text-[8px] font-mono text-white bevel-button" type="button">
+            PRESETS
+          </button>
+</div>
+<!-- 10-Band Graphic Slider Channels -->
+<div class="relative flex items-center justify-between px-1 pt-1 pb-0.5">
+<!-- dB Scale Legend (Left side) -->
+<div class="flex flex-col justify-between h-28 text-[7px] font-mono text-[#d69f2e] pr-1 border-r border-[#2d2d3e] select-none">
+<span>+12 dB</span>
+<span class="text-gray-300">0 dB</span>
+<span>-12 dB</span>
+</div>
+<!-- Preamp Slider -->
+<div class="flex flex-col items-center mx-1">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<!-- Golden Track fill -->
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<!-- Thumb -->
+<div class="absolute top-[40%] w-4 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#cfcfeb] mt-1">PREAMP</span>
+</div>
+<!-- Divider -->
+<div class="w-[1px] h-28 bg-[#2d2d3e] mx-0.5"></div>
+<!-- 10 Frequency Band Sliders -->
+<div class="flex-1 flex justify-between items-center pl-1">
+<!-- 60Hz -->
+<div class="flex flex-col items-center">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<div class="absolute top-[30%] w-3.5 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#a0a0ba] mt-1">60</span>
+</div>
+<!-- 170Hz -->
+<div class="flex flex-col items-center">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<div class="absolute top-[48%] w-3.5 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#a0a0ba] mt-1">170</span>
+</div>
+<!-- 310Hz -->
+<div class="flex flex-col items-center">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<div class="absolute top-[52%] w-3.5 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#a0a0ba] mt-1">310</span>
+</div>
+<!-- 600Hz -->
+<div class="flex flex-col items-center">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<div class="absolute top-[48%] w-3.5 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#a0a0ba] mt-1">600</span>
+</div>
+<!-- 1KHz -->
+<div class="flex flex-col items-center">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<div class="absolute top-[45%] w-3.5 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#a0a0ba] mt-1">1K</span>
+</div>
+<!-- 3KHz -->
+<div class="flex flex-col items-center">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<div class="absolute top-[48%] w-3.5 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#a0a0ba] mt-1">3K</span>
+</div>
+<!-- 6KHz -->
+<div class="flex flex-col items-center">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<div class="absolute top-[48%] w-3.5 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#a0a0ba] mt-1">6K</span>
+</div>
+<!-- 12KHz -->
+<div class="flex flex-col items-center">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<div class="absolute top-[44%] w-3.5 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#a0a0ba] mt-1">12K</span>
+</div>
+<!-- 14KHz -->
+<div class="flex flex-col items-center">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<div class="absolute top-[40%] w-3.5 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#a0a0ba] mt-1">14K</span>
+</div>
+<!-- 16KHz -->
+<div class="flex flex-col items-center">
+<div class="relative w-1.5 h-28 bg-[#101018] border border-[#2a2a3a] bevel-inset flex justify-center">
+<div class="absolute inset-x-0 top-1 bottom-1 bg-[#d8ab28] opacity-75 w-0.5 mx-auto"></div>
+<div class="absolute top-[35%] w-3.5 h-2.5 bg-[#8484a3] border border-[#232330] bevel-thumb cursor-pointer"></div>
+</div>
+<span class="text-[7px] font-mono text-[#a0a0ba] mt-1">16K</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: EqualizerModule -->
+</main>
+<!-- BEGIN: Window Shade Mode Interactivity -->
+<script data-purpose="shade-mode-handler">
+  document.addEventListener('DOMContentLoaded', () => {
+    // Helper function to toggle shade state
+    function toggleWindowShade(moduleEl) {
+      if (!moduleEl) return;
+      moduleEl.classList.toggle('is-shaded');
+    }
+
+    // Double-click on any titlebar or shade-bar toggles shade mode
+    document.querySelectorAll('[data-action="toggle-shade"]').forEach(bar => {
+      bar.addEventListener('dblclick', (e) => {
+        // Prevent toggle if clicking on interactive buttons directly
+        if (e.target.closest('button') || e.target.closest('input')) return;
+        const module = bar.closest('.window-module');
+        toggleWindowShade(module);
+      });
+    });
+
+    // Click on explicit shade buttons (both _ and ▲)
+    document.querySelectorAll('.shade-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const module = btn.closest('.window-module');
+        toggleWindowShade(module);
+      });
+    });
+  });
+</script>
+<!-- END: Window Shade Mode Interactivity -->
+<!-- BEGIN: Script Interactivity for Audio Spectrum Visualizer Simulation -->
+<script data-purpose="visualizer-animation">
+    // Authentic Winamp Spectrum Visualizer simulation with dynamic frequency bands and peak-hold falloff
+    (function initSpectrumVisualizer() {
+      const container = document.querySelector('[data-purpose="spectrum-analyzer"]');
+      if (!container) return;
+
+      const columns = container.querySelectorAll('.relative');
+      const bandCount = columns.length;
+      
+      // State trackers for real-time physics bounce & peak decay
+      const bandData = Array.from({ length: bandCount }, (_, i) => ({
+        baseFreq: Math.sin((i / bandCount) * Math.PI), // Natural curve for musical energy
+        currentHeight: 30 + Math.random() * 40,
+        targetHeight: 50,
+        peakHeight: 50,
+        peakHoldCounter: 0
+      }));
+
+      // Rhythmic beat pulse simulation
+      let tick = 0;
+
+      function updateSpectrum() {
+        tick += 0.08;
+        const beat = Math.pow(Math.sin(tick * 2.2), 4) * 35; // Kick pulse
+
+        bandData.forEach((band, idx) => {
+          // Calculate dynamic target height based on frequency position and musical rhythm
+          const wave = Math.sin(tick * 3 + idx * 0.7) * 25;
+          const noise = (Math.random() - 0.5) * 30;
+          const bassBoost = idx < 4 ? beat * 1.1 : idx < 7 ? beat * 0.6 : 10;
+          
+          let target = Math.min(98, Math.max(12, 35 + wave + noise + bassBoost * band.baseFreq));
+          
+          // Smooth rise and energetic bounce
+          if (target > band.currentHeight) {
+            band.currentHeight += (target - band.currentHeight) * 0.65;
+          } else {
+            band.currentHeight -= (band.currentHeight - target) * 0.35;
+          }
+
+          // Peak cap physics (peak hold then gravity decay)
+          if (band.currentHeight >= band.peakHeight) {
+            band.peakHeight = band.currentHeight;
+            band.peakHoldCounter = 7; // hold for ~7 frames
+          } else {
+            if (band.peakHoldCounter > 0) {
+              band.peakHoldCounter--;
+            } else {
+              band.peakHeight = Math.max(band.currentHeight, band.peakHeight - 3.2); // gravity falloff
+            }
+          }
+
+          // Apply to DOM
+          const col = columns[idx];
+          if (col) {
+            const bar = col.querySelector('.spectrum-bar-fill');
+            const peak = col.querySelector('.spectrum-peak-cap');
+            if (bar) bar.style.height = `${Math.round(band.currentHeight)}%`;
+            if (peak) peak.style.bottom = `${Math.min(99, Math.round(band.peakHeight))}%`;
+          }
+        });
+
+        requestAnimationFrame(updateSpectrum);
+      }
+
+      requestAnimationFrame(updateSpectrum);
+    })();
+  </script>
+<!-- END: Script Interactivity for Audio Spectrum Visualizer Simulation -->
+</body></html>

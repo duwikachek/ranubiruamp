@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick Button Test</title>
+  <style>
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1a1a1a;
+      color: #00ff33;
+      padding: 40px;
+      text-align: center;
+    }
+    
+    h1 {
+      color: #00ff33;
+      text-shadow: 0 0 10px #00ff33;
+      margin-bottom: 30px;
+    }
+    
+    .instruction {
+      background: #0a0a0a;
+      border: 2px solid #00ff33;
+      padding: 30px;
+      margin: 20px auto;
+      max-width: 600px;
+      text-align: left;
+      border-radius: 10px;
+    }
+    
+    .step {
+      margin: 15px 0;
+      padding: 10px;
+      background: #151515;
+      border-left: 3px solid #00ff33;
+    }
+    
+    .big-button {
+      background: #00ff33;
+      color: #000;
+      border: none;
+      padding: 20px 40px;
+      margin: 10px;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      font-size: 18px;
+      border-radius: 5px;
+      transition: all 0.2s;
+    }
+    
+    .big-button:hover {
+      background: #00cc00;
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(0, 255, 51, 0.5);
+    }
+    
+    .status {
+      margin: 20px 0;
+      padding: 20px;
+      background: #000;
+      border: 1px solid #00ff33;
+      border-radius: 5px;
+    }
+    
+    .success { color: #00ff33; }
+    .error { color: #ff2a2a; }
+    .warning { color: #ffea00; }
+    
+    code {
+      background: #000;
+      padding: 2px 8px;
+      border: 1px solid #333;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔧 Quick Button Test</h1>
+  
+  <div class="instruction">
+    <h2 style="color: #ffea00; margin-top: 0;">📋 Instructions</h2>
+    
+    <div class="step">
+      <strong>STEP 1:</strong> Open main app in another tab:<br>
+      <code>http://localhost:8888</code>
+    </div>
+    
+    <div class="step">
+      <strong>STEP 2:</strong> In that tab, press <code>F12</code> to open DevTools Console
+    </div>
+    
+    <div class="step">
+      <strong>STEP 3:</strong> <strong style="color: #ff2a2a;">HARD RELOAD</strong> the page:<br>
+      Press <code>Ctrl + Shift + R</code> or <code>Ctrl + F5</code>
+    </div>
+    
+    <div class="step">
+      <strong>STEP 4:</strong> Load an audio file (drag & drop MP3)
+    </div>
+    
+    <div class="step">
+      <strong>STEP 5:</strong> Click buttons below to test from here, or test directly in the app
+    </div>
+  </div>
+  
+  <div class="status">
+    <h3 style="color: #ffea00;">Expected Console Output After Reload:</h3>
+    <div style="text-align: left; margin-top: 10px;">
+      <div class="success">🚨 Loading Emergency Fix...</div>
+      <div class="success">🔧 Emergency Fix: DOM loaded, starting bindings...</div>
+      <div class="success">✅ Emergency Fix: App found!</div>
+      <div class="success">🎯 Emergency Fix: Binding all controls...</div>
+      <div class="success">Found XX buttons total</div>
+      <div class="success">  ✓ Play button bound</div>
+      <div class="success">  ✓ Pause button bound</div>
+      <div class="success">  ✓ Stop button bound</div>
+      <div class="success">  ✓ Next button bound</div>
+      <div class="success">  ✓ Previous button bound</div>
+      <div class="success">✅ Emergency Fix Complete: X buttons bound!</div>
+    </div>
+  </div>
+  
+  <div style="margin-top: 40px;">
+    <h2 style="color: #ffea00;">Test Buttons (Open app in another tab first)</h2>
+    <p style="color: #888;">These buttons will trigger functions in the main app window</p>
+    
+    <button class="big-button" onclick="testPlay()">▶ TEST PLAY</button>
+    <button class="big-button" onclick="testPause()">❚❚ TEST PAUSE</button>
+    <button class="big-button" onclick="testStop()">■ TEST STOP</button>
+    
+    <div id="result" style="margin-top: 20px; padding: 20px; background: #000; border: 1px solid #333; border-radius: 5px; min-height: 100px;">
+      <em style="color: #666;">Test results will appear here...</em>
+    </div>
+  </div>
+  
+  <div class="instruction" style="margin-top: 40px;">
+    <h3 style="color: #ff2a2a;">🔴 If Buttons Still Don't Work:</h3>
+    
+    <div class="step">
+      <strong>1. Clear Browser Cache:</strong><br>
+      <code>Ctrl + Shift + Delete</code> → Clear cached files → Close & reopen browser
+    </div>
+    
+    <div class="step">
+      <strong>2. Try Incognito/Private Mode:</strong><br>
+      <code>Ctrl + Shift + N</code> (Chrome) or <code>Ctrl + Shift + P</code> (Firefox)
+    </div>
+    
+    <div class="step">
+      <strong>3. Check Console for Errors:</strong><br>
+      Look for <span style="color: #ff2a2a;">red error messages</span> in console (F12)
+    </div>
+    
+    <div class="step">
+      <strong>4. Test Manual Command:</strong><br>
+      In console, type: <code>window.retroAmp.audioPlayer.play()</code>
+    </div>
+  </div>
+  
+  <script>
+    function log(message, type = 'info') {
+      const result = document.getElementById('result');
+      const colors = {
+        success: '#00ff33',
+        error: '#ff2a2a',
+        warning: '#ffea00',
+        info: '#00ccff'
+      };
+      
+      const timestamp = new Date().toLocaleTimeString();
+      const color = colors[type] || colors.info;
+      
+      result.innerHTML += `<div style="color: ${color}; margin: 5px 0;">[${timestamp}] ${message}</div>`;
+      result.scrollTop = result.scrollHeight;
+    }
+    
+    function testPlay() {
+      log('Testing Play button...', 'info');
+      
+      try {
+        // Try to find the main app window
+        const appWindow = window.open('', '_blank');
+        
+        if (!appWindow || !appWindow.retroAmp) {
+          log('❌ App window not found. Please open the app in another tab first!', 'error');
+          log('Open: http://localhost:8888', 'warning');
+          return;
+        }
+        
+        if (!appWindow.retroAmp.audioPlayer) {
+          log('❌ AudioPlayer not found in app', 'error');
+          return;
+        }
+        
+        appWindow.retroAmp.audioPlayer.play();
+        log('✅ Play() command sent successfully!', 'success');
+        
+      } catch (e) {
+        log(`❌ Error: ${e.message}`, 'error');
+        log('💡 Make sure app is open in another tab', 'warning');
+      }
+    }
+    
+    function testPause() {
+      log('Testing Pause button...', 'info');
+      
+      try {
+        const appWindow = window.open('', '_blank');
+        
+        if (!appWindow || !appWindow.retroAmp) {
+          log('❌ App window not found', 'error');
+          return;
+        }
+        
+        appWindow.retroAmp.audioPlayer.pause();
+        log('✅ Pause() command sent successfully!', 'success');
+        
+      } catch (e) {
+        log(`❌ Error: ${e.message}`, 'error');
+      }
+    }
+    
+    function testStop() {
+      log('Testing Stop button...', 'info');
+      
+      try {
+        const appWindow = window.open('', '_blank');
+        
+        if (!appWindow || !appWindow.retroAmp) {
+          log('❌ App window not found', 'error');
+          return;
+        }
+        
+        appWindow.retroAmp.audioPlayer.stop();
+        log('✅ Stop() command sent successfully!', 'success');
+        
+      } catch (e) {
+        log(`❌ Error: ${e.message}`, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

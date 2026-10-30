@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debug Buttons - RetroAmp</title>
+  <style>
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1a1a1a;
+      color: #00ff33;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      color: #00ff33;
+      text-shadow: 0 0 10px #00ff33;
+    }
+    
+    .section {
+      background: #0a0a0a;
+      border: 2px solid #00ff33;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 5px;
+    }
+    
+    button {
+      background: #00ff33;
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      border-radius: 3px;
+    }
+    
+    button:hover {
+      background: #00cc00;
+    }
+    
+    .console {
+      background: #000;
+      border: 1px solid #00ff33;
+      padding: 15px;
+      height: 400px;
+      overflow-y: auto;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    
+    .log-line {
+      margin: 2px 0;
+      padding: 2px 0;
+    }
+    
+    .success { color: #00ff33; }
+    .error { color: #ff2a2a; }
+    .warning { color: #ffea00; }
+    .info { color: #00ccff; }
+    
+    iframe {
+      width: 100%;
+      height: 400px;
+      border: 2px solid #00ff33;
+      background: #000;
+      display: none;
+    }
+    
+    .show-iframe iframe {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 Button Debug Tool</h1>
+    
+    <div class="section">
+      <h2>Test Controls</h2>
+      <button onclick="testAllButtons()">🧪 Test All Buttons</button>
+      <button onclick="testAudioPlayer()">🎵 Test Audio Player</button>
+      <button onclick="testEventListeners()">📡 Test Event Listeners</button>
+      <button onclick="showApp()">👁️ Show App</button>
+      <button onclick="clearLog()">🗑️ Clear Log</button>
+    </div>
+    
+    <div class="section">
+      <h2>Quick Actions</h2>
+      <button onclick="clickPlay()">▶ Trigger Play</button>
+      <button onclick="clickPause()">❚❚ Trigger Pause</button>
+      <button onclick="clickStop()">■ Trigger Stop</button>
+      <button onclick="clickNext()">▶| Trigger Next</button>
+      <button onclick="clickPrev()">|◀ Trigger Previous</button>
+      <button onclick="clickEject()">⏏ Trigger Eject</button>
+    </div>
+    
+    <div class="section">
+      <h2>Console Output</h2>
+      <div class="console" id="debug-console"></div>
+    </div>
+    
+    <div class="section show-iframe">
+      <h2>App Preview</h2>
+      <iframe src="index.html" id="app-iframe"></iframe>
+    </div>
+  </div>
+  
+  <script>
+    function log(message, type = 'info') {
+      const console = document.getElementById('debug-console');
+      const line = document.createElement('div');
+      line.className = `log-line ${type}`;
+      const timestamp = new Date().toLocaleTimeString();
+      line.textContent = `[${timestamp}] ${message}`;
+      console.appendChild(line);
+      console.scrollTop = console.scrollHeight;
+    }
+    
+    function clearLog() {
+      document.getElementById('debug-console').innerHTML = '';
+    }
+    
+    function getApp() {
+      return document.getElementById('app-iframe').contentWindow;
+    }
+    
+    function getAppDocument() {
+      return getApp().document;
+    }
+    
+    function showApp() {
+      const iframe = document.getElementById('app-iframe');
+      iframe.style.display = iframe.style.display === 'none' ? 'block' : 'none';
+    }
+    
+    // Test functions
+    function testAllButtons() {
+      log('=== Testing All Buttons ===', 'info');
+      
+      try {
+        const doc = getAppDocument();
+        const buttons = doc.querySelectorAll('button');
+        
+        log(`Found ${buttons.length} buttons`, 'success');
+        
+        const buttonInfo = [];
+        buttons.forEach((btn, index) => {
+          const text = btn.textContent.trim().substring(0, 30);
+          const ariaLabel = btn.getAttribute('aria-label');
+          const hasListener = btn.onclick !== null || getEventListeners(btn).click?.length > 0;
+          
+          buttonInfo.push({
+            index,
+            text: text || '(empty)',
+            ariaLabel: ariaLabel || 'none',
+            hasListener: hasListener ? '✅' : '❌'
+          });
+        });
+        
+        // Group by function
+        const transportButtons = buttonInfo.filter(b => 
+          b.text.includes('▶') || 
+          b.text.includes('❚❚') || 
+          b.text.includes('■') || 
+          b.text.includes('|◀') || 
+          b.text.includes('▶|') ||
+          b.ariaLabel?.includes('Play') ||
+          b.ariaLabel?.includes('Pause') ||
+          b.ariaLabel?.includes('Stop') ||
+          b.ariaLabel?.includes('Next') ||
+          b.ariaLabel?.includes('Previous')
+        );
+        
+        log('\n--- Transport Controls ---', 'info');
+        transportButtons.forEach(b => {
+          log(`${b.index}. [${b.text}] aria="${b.ariaLabel}" ${b.hasListener}`, 
+              b.hasListener.includes('✅') ? 'success' : 'error');
+        });
+        
+        const otherButtons = buttonInfo.filter(b => 
+          b.text.includes('SHUFFLE') || 
+          b.text.includes('🔁') || 
+          b.text.includes('EJECT') || 
+          b.text.includes('⏏')
+        );
+        
+        log('\n--- Other Controls ---', 'info');
+        otherButtons.forEach(b => {
+          log(`${b.index}. [${b.text}] ${b.hasListener}`, 
+              b.hasListener.includes('✅') ? 'success' : 'error');
+        });
+        
+      } catch (e) {
+        log(`Error: ${e.message}`, 'error');
+      }
+    }
+    
+    function testAudioPlayer() {
+      log('=== Testing Audio Player ===', 'info');
+      
+      try {
+        const app = getApp();
+        
+        if (!app.retroAmp) {
+          log('❌ retroAmp not found', 'error');
+          return;
+        }
+        
+        if (!app.retroAmp.audioPlayer) {
+          log('❌ audioPlayer not found', 'error');
+          return;
+        }
+        
+        const player = app.retroAmp.audioPlayer;
+        
+        log('✅ retroAmp found', 'success');
+        log('✅ audioPlayer found', 'success');
+        log(`  Playlist: ${player.playlist?.length || 0} tracks`, 'info');
+        log(`  Playing: ${player.isPlaying}`, 'info');
+        log(`  Volume: ${player.volume}`, 'info');
+        log(`  Shuffle: ${player.shuffle}`, 'info');
+        log(`  Repeat: ${player.repeat}`, 'info');
+        
+        // Test methods
+        log('\n--- Testing Methods ---', 'info');
+        const methods = ['play', 'pause', 'stop', 'next', 'previous', 'toggleShuffle', 'toggleRepeat'];
+        methods.forEach(method => {
+          const exists = typeof player[method] === 'function';
+          log(`  ${method}(): ${exists ? '✅' : '❌'}`, exists ? 'success' : 'error');
+        });
+        
+      } catch (e) {
+        log(`Error: ${e.message}`, 'error');
+      }
+    }
+    
+    function testEventListeners() {
+      log('=== Testing Event Listeners ===', 'info');
+      
+      try {
+        const doc = getAppDocument();
+        const buttons = doc.querySelectorAll('button');
+        
+        let boundCount = 0;
+        let unboundCount = 0;
+        
+        buttons.forEach((btn, index) => {
+          const text = btn.textContent.trim().substring(0, 20);
+          
+          // Try to detect if button has listeners
+          // This is tricky because we can't directly access listeners
+          // but we can check if onclick is set
+          if (btn.onclick !== null) {
+            boundCount++;
+            log(`${index}. [${text}] has onclick`, 'success');
+          } else {
+            // Check if it's a transport button
+            if (text.includes('▶') || text.includes('❚❚') || text.includes('■')) {
+              unboundCount++;
+              log(`${index}. [${text}] NO onclick`, 'warning');
+            }
+          }
+        });
+        
+        log(`\nSummary: ${boundCount} bound, ${unboundCount} unbound transport buttons`, 
+            unboundCount > 0 ? 'warning' : 'success');
+        
+      } catch (e) {
+        log(`Error: ${e.message}`, 'error');
+      }
+    }
+    
+    // Quick action functions
+    function clickPlay() {
+      log('Triggering Play button...', 'info');
+      try {
+        const app = getApp();
+        if (app.retroAmp?.audioPlayer) {
+          app.retroAmp.audioPlayer.play();
+          log('✅ Play() called', 'success');
+        } else {
+          log('❌ Audio player not found', 'error');
+        }
+      } catch (e) {
+        log(`Error: ${e.message}`, 'error');
+      }
+    }
+    
+    function clickPause() {
+      log('Triggering Pause button...', 'info');
+      try {
+        const app = getApp();
+        if (app.retroAmp?.audioPlayer) {
+          app.retroAmp.audioPlayer.pause();
+          log('✅ Pause() called', 'success');
+        } else {
+          log('❌ Audio player not found', 'error');
+        }
+      } catch (e) {
+        log(`Error: ${e.message}`, 'error');
+      }
+    }
+    
+    function clickStop() {
+      log('Triggering Stop button...', 'info');
+      try {
+        const app = getApp();
+        if (app.retroAmp?.audioPlayer) {
+          app.retroAmp.audioPlayer.stop();
+          log('✅ Stop() called', 'success');
+        } else {
+          log('❌ Audio player not found', 'error');
+        }
+      } catch (e) {
+        log(`Error: ${e.message}`, 'error');
+      }
+    }
+    
+    function clickNext() {
+      log('Triggering Next button...', 'info');
+      try {
+        const app = getApp();
+        if (app.retroAmp?.audioPlayer) {
+          app.retroAmp.audioPlayer.next();
+          log('✅ Next() called', 'success');
+        } else {
+          log('❌ Audio player not found', 'error');
+        }
+      } catch (e) {
+        log(`Error: ${e.message}`, 'error');
+      }
+    }
+    
+    function clickPrev() {
+      log('Triggering Previous button...', 'info');
+      try {
+        const app = getApp();
+        if (app.retroAmp?.audioPlayer) {
+          app.retroAmp.audioPlayer.previous();
+          log('✅ Previous() called', 'success');
+        } else {
+          log('❌ Audio player not found', 'error');
+        }
+      } catch (e) {
+        log(`Error: ${e.message}`, 'error');
+      }
+    }
+    
+    function clickEject() {
+      log('Triggering Eject button...', 'info');
+      try {
+        const app = getApp();
+        if (app.retroAmp?.uiController) {
+          app.retroAmp.uiController.openFileDialog();
+          log('✅ openFileDialog() called', 'success');
+        } else {
+          log('❌ UI controller not found', 'error');
+        }
+      } catch (e) {
+        log(`Error: ${e.message}`, 'error');
+      }
+    }
+    
+    // Auto-run tests on load
+    setTimeout(() => {
+      log('🔍 Button Debug Tool Ready', 'success');
+      log('Click "Test All Buttons" to start debugging', 'info');
+    }, 1000);
+  </script>
+</body>
+</html>

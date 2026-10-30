@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RetroAmp - Test Console</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1a1a1a;
+      color: #00ff33;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      color: #00ff33;
+      text-shadow: 0 0 10px #00ff33;
+      margin-bottom: 20px;
+    }
+    
+    .section {
+      background: #0a0a0a;
+      border: 2px solid #00ff33;
+      border-radius: 5px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .section h2 {
+      color: #ffea00;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #333;
+      padding-bottom: 10px;
+    }
+    
+    button {
+      background: #00ff33;
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      font-size: 12px;
+      border-radius: 3px;
+      transition: all 0.2s;
+    }
+    
+    button:hover {
+      background: #00cc00;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 255, 51, 0.3);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button.danger {
+      background: #ff2a2a;
+      color: #fff;
+    }
+    
+    button.danger:hover {
+      background: #cc0000;
+    }
+    
+    .console {
+      background: #000;
+      border: 1px solid #00ff33;
+      padding: 15px;
+      height: 300px;
+      overflow-y: auto;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    
+    .console-line {
+      margin: 2px 0;
+      padding: 2px 0;
+    }
+    
+    .console-line.error {
+      color: #ff2a2a;
+    }
+    
+    .console-line.success {
+      color: #00ff33;
+    }
+    
+    .console-line.warning {
+      color: #ffea00;
+    }
+    
+    .console-line.info {
+      color: #00ccff;
+    }
+    
+    .status {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    
+    .status.green {
+      background: #00ff33;
+      box-shadow: 0 0 10px #00ff33;
+    }
+    
+    .status.red {
+      background: #ff2a2a;
+      box-shadow: 0 0 10px #ff2a2a;
+    }
+    
+    .status.yellow {
+      background: #ffea00;
+      box-shadow: 0 0 10px #ffea00;
+    }
+    
+    iframe {
+      width: 100%;
+      height: 600px;
+      border: 2px solid #00ff33;
+      border-radius: 5px;
+      background: #000;
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    
+    .stat {
+      background: #0f0f0f;
+      padding: 15px;
+      border: 1px solid #333;
+      border-radius: 3px;
+    }
+    
+    .stat-label {
+      color: #888;
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+    
+    .stat-value {
+      color: #00ff33;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎵 RetroAmp Test Console</h1>
+    
+    <!-- Status Section -->
+    <div class="section">
+      <h2>System Status</h2>
+      <div class="grid">
+        <div class="stat">
+          <div class="stat-label">App Status</div>
+          <div class="stat-value" id="app-status">
+            <span class="status red"></span>NOT LOADED
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">AudioContext</div>
+          <div class="stat-value" id="audio-context">
+            <span class="status red"></span>UNKNOWN
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Tracks Loaded</div>
+          <div class="stat-value" id="tracks-loaded">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Current Track</div>
+          <div class="stat-value" id="current-track">NONE</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Test Controls -->
+    <div class="section">
+      <h2>Quick Tests</h2>
+      <button onclick="testAppLoaded()">1. Test App Loaded</button>
+      <button onclick="testAudioContext()">2. Test AudioContext</button>
+      <button onclick="testModules()">3. Test Modules</button>
+      <button onclick="testEventSystem()">4. Test Events</button>
+      <button onclick="testLocalStorage()">5. Test Storage</button>
+      <button onclick="runAllTests()">▶ RUN ALL TESTS</button>
+      <button class="danger" onclick="clearConsole()">✕ CLEAR</button>
+    </div>
+    
+    <!-- Manual Controls -->
+    <div class="section">
+      <h2>Manual Controls</h2>
+      <button onclick="loadSampleAudio()">Load Sample Audio</button>
+      <button onclick="playAudio()">▶ Play</button>
+      <button onclick="pauseAudio()">❚❚ Pause</button>
+      <button onclick="stopAudio()">■ Stop</button>
+      <button onclick="nextTrack()">▶| Next</button>
+      <button onclick="prevTrack()">|◀ Previous</button>
+      <button onclick="toggleShuffle()">🔀 Shuffle</button>
+      <button onclick="toggleRepeat()">🔁 Repeat</button>
+    </div>
+    
+    <!-- Debug Tools -->
+    <div class="section">
+      <h2>Debug Tools</h2>
+      <button onclick="showAppState()">Show App State</button>
+      <button onclick="showPlaylist()">Show Playlist</button>
+      <button onclick="showEQSettings()">Show EQ Settings</button>
+      <button onclick="testSpectrum()">Test Spectrum</button>
+      <button onclick="checkPerformance()">Check Performance</button>
+      <button onclick="exportLogs()">📥 Export Logs</button>
+    </div>
+    
+    <!-- Console Output -->
+    <div class="section">
+      <h2>Console Output</h2>
+      <div class="console" id="test-console"></div>
+    </div>
+    
+    <!-- App Preview -->
+    <div class="section">
+      <h2>App Preview</h2>
+      <iframe src="index.html" id="app-iframe"></iframe>
+    </div>
+  </div>
+  
+  <script>
+    let testResults = [];
+    
+    // Console logging
+    function log(message, type = 'info') {
+      const console = document.getElementById('test-console');
+      const line = document.createElement('div');
+      line.className = `console-line ${type}`;
+      const timestamp = new Date().toLocaleTimeString();
+      line.textContent = `[${timestamp}] ${message}`;
+      console.appendChild(line);
+      console.scrollTop = console.scrollHeight;
+      
+      testResults.push({ timestamp, message, type });
+    }
+    
+    function clearConsole() {
+      document.getElementById('test-console').innerHTML = '';
+      testResults = [];
+    }
+    
+    // Get app reference from iframe
+    function getApp() {
+      const iframe = document.getElementById('app-iframe');
+      return iframe.contentWindow;
+    }
+    
+    // Update status
+    function updateStatus() {
+      try {
+        const app = getApp();
+        const retroAmp = app.retroAmp;
+        
+        if (retroAmp) {
+          document.getElementById('app-status').innerHTML = 
+            '<span class="status green"></span>LOADED';
+          
+          if (retroAmp.audioPlayer) {
+            const state = retroAmp.audioPlayer.audioContext?.state || 'unknown';
+            const stateClass = state === 'running' ? 'green' : 
+                              state === 'suspended' ? 'yellow' : 'red';
+            document.getElementById('audio-context').innerHTML = 
+              `<span class="status ${stateClass}"></span>${state.toUpperCase()}`;
+            
+            const playlist = retroAmp.audioPlayer.playlist || [];
+            document.getElementById('tracks-loaded').textContent = playlist.length;
+            
+            const currentTrack = retroAmp.audioPlayer.getCurrentTrack();
+            document.getElementById('current-track').textContent = 
+              currentTrack ? currentTrack.title.substring(0, 20) + '...' : 'NONE';
+          }
+        }
+      } catch (e) {
+        log('Error updating status: ' + e.message, 'error');
+      }
+    }
+    
+    // Test Functions
+    function testAppLoaded() {
+      log('Testing if app is loaded...', 'info');
+      try {
+        const app = getApp();
+        if (app.retroAmp) {
+          log('✓ App loaded successfully', 'success');
+          updateStatus();
+          return true;
+        } else {
+          log('✗ App not found', 'error');
+          return false;
+        }
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+        return false;
+      }
+    }
+    
+    function testAudioContext() {
+      log('Testing AudioContext...', 'info');
+      try {
+        const app = getApp();
+        const audioContext = app.retroAmp?.audioPlayer?.audioContext;
+        
+        if (!audioContext) {
+          log('✗ AudioContext not found', 'error');
+          return false;
+        }
+        
+        log(`✓ AudioContext state: ${audioContext.state}`, 'success');
+        log(`  Sample Rate: ${audioContext.sampleRate} Hz`, 'info');
+        
+        if (audioContext.state === 'suspended') {
+          log('⚠ AudioContext suspended. Click inside iframe to resume.', 'warning');
+        }
+        
+        updateStatus();
+        return true;
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+        return false;
+      }
+    }
+    
+    function testModules() {
+      log('Testing modules...', 'info');
+      try {
+        const app = getApp();
+        const modules = {
+          'AudioPlayer': app.AudioPlayer,
+          'Equalizer': app.Equalizer,
+          'SpectrumVisualizer': app.SpectrumVisualizer,
+          'UIController': app.UIController
+        };
+        
+        let allLoaded = true;
+        for (const [name, module] of Object.entries(modules)) {
+          if (module) {
+            log(`✓ ${name} loaded`, 'success');
+          } else {
+            log(`✗ ${name} not found`, 'error');
+            allLoaded = false;
+          }
+        }
+        
+        return allLoaded;
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+        return false;
+      }
+    }
+    
+    function testEventSystem() {
+      log('Testing event system...', 'info');
+      try {
+        const app = getApp();
+        let eventFired = false;
+        
+        app.document.addEventListener('test:event', () => {
+          eventFired = true;
+        });
+        
+        const event = new CustomEvent('test:event');
+        app.document.dispatchEvent(event);
+        
+        if (eventFired) {
+          log('✓ Event system working', 'success');
+          return true;
+        } else {
+          log('✗ Event system not working', 'error');
+          return false;
+        }
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+        return false;
+      }
+    }
+    
+    function testLocalStorage() {
+      log('Testing localStorage...', 'info');
+      try {
+        const app = getApp();
+        const testKey = 'retroamp-test';
+        const testValue = 'test-value-' + Date.now();
+        
+        app.localStorage.setItem(testKey, testValue);
+        const retrieved = app.localStorage.getItem(testKey);
+        app.localStorage.removeItem(testKey);
+        
+        if (retrieved === testValue) {
+          log('✓ localStorage working', 'success');
+          return true;
+        } else {
+          log('✗ localStorage not working', 'error');
+          return false;
+        }
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+        return false;
+      }
+    }
+    
+    async function runAllTests() {
+      clearConsole();
+      log('=== Running All Tests ===', 'info');
+      
+      const tests = [
+        { name: 'App Loaded', fn: testAppLoaded },
+        { name: 'AudioContext', fn: testAudioContext },
+        { name: 'Modules', fn: testModules },
+        { name: 'Event System', fn: testEventSystem },
+        { name: 'LocalStorage', fn: testLocalStorage }
+      ];
+      
+      let passed = 0;
+      let failed = 0;
+      
+      for (const test of tests) {
+        log(`\n--- ${test.name} ---`, 'info');
+        const result = await test.fn();
+        if (result) {
+          passed++;
+        } else {
+          failed++;
+        }
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      
+      log('\n=== Test Summary ===', 'info');
+      log(`Total: ${tests.length}`, 'info');
+      log(`Passed: ${passed}`, 'success');
+      log(`Failed: ${failed}`, failed > 0 ? 'error' : 'success');
+      
+      updateStatus();
+    }
+    
+    // Manual Controls
+    function loadSampleAudio() {
+      log('Requesting file selection...', 'info');
+      try {
+        const app = getApp();
+        if (app.retroAmp?.uiController) {
+          app.retroAmp.uiController.openFileDialog();
+          log('✓ File dialog opened', 'success');
+        } else {
+          log('✗ UIController not available', 'error');
+        }
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function playAudio() {
+      try {
+        const app = getApp();
+        app.retroAmp?.audioPlayer?.play();
+        log('▶ Play command sent', 'info');
+        setTimeout(updateStatus, 500);
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function pauseAudio() {
+      try {
+        const app = getApp();
+        app.retroAmp?.audioPlayer?.pause();
+        log('❚❚ Pause command sent', 'info');
+        setTimeout(updateStatus, 500);
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function stopAudio() {
+      try {
+        const app = getApp();
+        app.retroAmp?.audioPlayer?.stop();
+        log('■ Stop command sent', 'info');
+        setTimeout(updateStatus, 500);
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function nextTrack() {
+      try {
+        const app = getApp();
+        app.retroAmp?.audioPlayer?.next();
+        log('▶| Next track', 'info');
+        setTimeout(updateStatus, 500);
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function prevTrack() {
+      try {
+        const app = getApp();
+        app.retroAmp?.audioPlayer?.previous();
+        log('|◀ Previous track', 'info');
+        setTimeout(updateStatus, 500);
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function toggleShuffle() {
+      try {
+        const app = getApp();
+        app.retroAmp?.audioPlayer?.toggleShuffle();
+        const state = app.retroAmp?.audioPlayer?.shuffle;
+        log(`🔀 Shuffle: ${state ? 'ON' : 'OFF'}`, 'info');
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function toggleRepeat() {
+      try {
+        const app = getApp();
+        app.retroAmp?.audioPlayer?.toggleRepeat();
+        const mode = app.retroAmp?.audioPlayer?.repeat;
+        log(`🔁 Repeat: ${mode}`, 'info');
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    // Debug Tools
+    function showAppState() {
+      try {
+        const app = getApp();
+        const state = {
+          isPlaying: app.retroAmp?.audioPlayer?.isPlaying,
+          volume: app.retroAmp?.audioPlayer?.volume,
+          balance: app.retroAmp?.audioPlayer?.balance,
+          shuffle: app.retroAmp?.audioPlayer?.shuffle,
+          repeat: app.retroAmp?.audioPlayer?.repeat,
+          playlistLength: app.retroAmp?.audioPlayer?.playlist?.length
+        };
+        
+        log('=== App State ===', 'info');
+        for (const [key, value] of Object.entries(state)) {
+          log(`  ${key}: ${JSON.stringify(value)}`, 'info');
+        }
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function showPlaylist() {
+      try {
+        const app = getApp();
+        const playlist = app.retroAmp?.audioPlayer?.playlist || [];
+        
+        log('=== Playlist ===', 'info');
+        log(`Total tracks: ${playlist.length}`, 'info');
+        playlist.forEach((track, index) => {
+          log(`  ${index + 1}. ${track.title} (${track.duration}s)`, 'info');
+        });
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function showEQSettings() {
+      try {
+        const app = getApp();
+        const eq = app.retroAmp?.equalizer;
+        
+        if (!eq) {
+          log('✗ Equalizer not available', 'error');
+          return;
+        }
+        
+        log('=== EQ Settings ===', 'info');
+        log(`Enabled: ${eq.enabled}`, 'info');
+        log(`Preset: ${eq.currentPreset}`, 'info');
+        log(`Preamp: ${eq.preampGain} dB`, 'info');
+        log('Band Gains:', 'info');
+        eq.gains.forEach((gain, index) => {
+          log(`  ${eq.frequencies[index]} Hz: ${gain} dB`, 'info');
+        });
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function testSpectrum() {
+      try {
+        const app = getApp();
+        const container = app.document.getElementById('spectrum-analyzer');
+        
+        if (!container) {
+          log('✗ Spectrum container not found', 'error');
+          return;
+        }
+        
+        const bars = container.querySelectorAll('.spectrum-bar-fill');
+        const peaks = container.querySelectorAll('.spectrum-peak-cap');
+        
+        log('=== Spectrum Analyzer ===', 'info');
+        log(`Container: ${container ? 'Found' : 'Not found'}`, 
+            container ? 'success' : 'error');
+        log(`Bars: ${bars.length}`, bars.length > 0 ? 'success' : 'error');
+        log(`Peaks: ${peaks.length}`, peaks.length > 0 ? 'success' : 'error');
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function checkPerformance() {
+      try {
+        const app = getApp();
+        const performance = app.performance;
+        
+        log('=== Performance ===', 'info');
+        log(`Memory: ${(performance.memory?.usedJSHeapSize / 1048576).toFixed(2)} MB`, 'info');
+        log(`Load Time: ${performance.timing.loadEventEnd - performance.timing.navigationStart} ms`, 'info');
+        
+        // FPS test
+        let frames = 0;
+        let lastTime = performance.now();
+        
+        function countFrames() {
+          frames++;
+          const currentTime = performance.now();
+          
+          if (currentTime >= lastTime + 1000) {
+            log(`FPS: ${frames}`, frames >= 50 ? 'success' : 'warning');
+            return;
+          }
+          
+          requestAnimationFrame(countFrames);
+        }
+        
+        countFrames();
+      } catch (e) {
+        log('✗ Error: ' + e.message, 'error');
+      }
+    }
+    
+    function exportLogs() {
+      const blob = new Blob([JSON.stringify(testResults, null, 2)], 
+                            { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `retroamp-logs-${Date.now()}.json`;
+      a.click();
+      log('✓ Logs exported', 'success');
+    }
+    
+    // Auto-update status every 2 seconds
+    setInterval(updateStatus, 2000);
+    
+    // Initial load
+    setTimeout(() => {
+      log('Test console ready. Run tests to check app functionality.', 'success');
+      updateStatus();
+    }, 1000);
+  </script>
+</body>
+</html>
