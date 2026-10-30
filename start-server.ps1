@@ -1,9 +1,9 @@
-# RetroAmp Music Player - Local Server Launcher
+# RanubiruAmp Music Player - Local Server Launcher
 # PowerShell Script
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host " RetroAmp Music Player - Local Server" -ForegroundColor Green
+Write-Host " RanubiruAmp Music Player - Local Server" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "Starting server at http://localhost:8080" -ForegroundColor Yellow

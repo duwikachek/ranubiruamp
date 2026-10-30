@@ -736,7 +736,7 @@ class UIController {
     
     const trackIndex = (this.audioPlayer.currentIndex + 1);
     const durationStr = track.duration ? `(${AudioPlayer.formatTime(track.duration)})` : '';
-    const fullText = `${trackIndex}. ${track.title} ${durationStr}  ***  192 kbps 44.1 kHz  ***  RetroAmp v1.0  ***  `;
+    const fullText = `${trackIndex}. ${track.title} ${durationStr}  ***  192 kbps 44.1 kHz  ***  RanubiruAmp v1.0  ***  `;
     
     if (this.marqueeText) {
       const spans = this.marqueeText.querySelectorAll('span');
@@ -982,7 +982,7 @@ class UIController {
       const demoTrack = {
         id: 'retro-synth-demo',
         title: 'Retro Chiptune - 90s Cyber Dreams',
-        artist: 'RetroAmp Synth',
+        artist: 'RanubiruAmp Synth',
         duration: durationSeconds,
         url: URL.createObjectURL(wavBlob)
       };

@@ -1,7 +1,7 @@
 @echo off
 echo.
 echo ========================================
-echo  RetroAmp Music Player - Local Server
+echo  RanubiruAmp Music Player - Local Server
 echo ========================================
 echo.
 echo Starting server at http://localhost:8080
