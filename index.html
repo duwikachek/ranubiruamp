@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RANUBIRUAMP - Retro Music Player</title>
+  <!-- PWA Meta & Manifest -->
+  <meta name="description" content="Pemutar musik retro bergaya Winamp klasik dengan 10-band Equalizer dan Spectrum Visualizer.">
+  <meta name="theme-color" content="#182245">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RanubiruAmp">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
@@ -204,6 +213,11 @@
             </button>
             
             <div class="flex space-x-1.5">
+              <button class="hidden bg-[#242436] px-2 py-1 bevel-raised text-[9px] font-bold items-center space-x-1 bevel-button hover:bg-[#2c2c44] text-amberGold"
+                      id="btn-install-pwa" title="Install RanubiruAmp as App">
+                <span>⬇</span>
+                <span>INSTALL</span>
+              </button>
               <button class="bg-[#242436] px-2 py-1 bevel-raised text-[9px] font-bold flex items-center space-x-1 bevel-button hover:bg-[#2c2c44]"
                       id="btn-toggle-eq" title="Toggle Equalizer Window" onclick="toggleWindow('module-equalizer')">
                 <span class="w-2 h-2 rounded-full bg-neonGreen inline-block shadow-[0_0_4px_#00ff33]" id="led-eq"></span>

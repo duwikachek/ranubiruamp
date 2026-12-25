@@ -51,6 +51,9 @@ class RetroAmpApp {
       // Setup auto-save listeners
       this.setupAutoSave();
       
+      // Setup PWA Service Worker & Install Prompt
+      this.setupPWA();
+      
       this.isInitialized = true;
       console.log('✓ RetroAmp ready!');
       
@@ -238,6 +241,51 @@ class RetroAmpApp {
     // Save on page unload
     window.addEventListener('beforeunload', () => {
       this.saveSettings();
+    });
+  }
+  
+  setupPWA() {
+    // Register Service Worker (requires http/https)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => console.log('✓ Service Worker registered:', reg.scope))
+          .catch((err) => console.warn('⚠ Service Worker registration failed:', err));
+      });
+    }
+    
+    // Handle PWA Install Prompt
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('btn-install-pwa');
+    
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) {
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('flex');
+      }
+    });
+    
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log('PWA install prompt outcome:', outcome);
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+        installBtn.classList.remove('flex');
+      });
+    }
+    
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      if (installBtn) {
+        installBtn.classList.add('hidden');
+        installBtn.classList.remove('flex');
+      }
+      console.log('✓ RanubiruAmp installed as PWA');
     });
   }
 }
